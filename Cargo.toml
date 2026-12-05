@@ -1,0 +1,40 @@
+[package]
+name = "cellwire"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Open and run Jupyter notebooks without a server or a browser. One small native binary."
+repository = "https://github.com/montana-guy/cellwire"
+
+[dependencies]
+# .ipynb read/write. arbitrary_precision keeps every number exactly as written
+# (Python writes 1e-05 where Rust would write 1e-5), so saves are byte-identical.
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+serde      = "1"
+anyhow     = "1"
+base64     = "0.22"
+uuid       = { version = "1", features = ["v4"] }
+
+# Talking to kernels: Jupyter's messaging protocol over ZeroMQ (BSD-3).
+# jupyter-zmq-client is the new name of runtimelib.
+jupyter-protocol   = "2.0"
+jupyter-zmq-client = { version = "3.0", default-features = false, features = ["tokio-runtime", "ring"] }
+tokio              = { version = "1", features = ["rt-multi-thread", "macros", "time", "process"] }
+clap = { version = "4", features = ["derive"] }
+owo-colors = { version = "4", features = ["supports-colors"] }
+
+# Added when their modules are built:
+#   cli:         clap = { version = "4", features = ["derive"] }
+#   gui (opt-in feature): eframe = "0.38", egui = "0.38"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
